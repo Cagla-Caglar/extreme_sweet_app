@@ -29,11 +29,16 @@ The associated journal article is currently under peer review. Its reference wil
 | File | Description |
 |---|---|
 | `analyses/compute_descriptor_and_fingerprints.py` | Molecular descriptor and fingerprint calculation |
+| `analyses/descriptor_source_comparison.py` | Descriptors from conformers and from SMILES |
 | `analyses/model_interpretability.py` | Feature importance, SHAP and LIME analyses |
-| `analyses/xgboost_evaluation.py` | Hyperparameter optimization and evaluation |
+| `analyses/feature_correlation_analysis.py` | Correlation among the selected features |
+| `analyses/feature_count_analysis.py` | Model performance versus the number of retained features |
+| `analyses/xgboost_regression_hyperparameter_search.py` | Hyperparameter search, XGBoost regression |
+| `analyses/xgboost_evaluation.py` | Model evaluation |
 | `analyses/y_randomization.py` | Y-randomization test |
 | `analyses/tanimato_similarity_analysis/` | Applicability domain assessment |
 | `analyses/polarizability_analysis.py` | Polarizability tensor analysis |
+| `analyses/export_gaussian_spectral_data.py` | Calculated IR and Raman spectra from Gaussian outputs |
 | `analyses/dft_and_experimental_spectral_data_comparison.py` | Comparison with experimental spectra |
 
 ### Data and Models

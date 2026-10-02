@@ -28,11 +28,12 @@ y = df["Sweetness"]
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
 kfold = KFold(n_splits=10, shuffle=True, random_state=42)
+TRAIN_TARGET_RANGE = float(y_train.max() - y_train.min())
 
 
 def nrmse(y_true, y_pred):
     rmse = np.sqrt(mean_squared_error(y_true, y_pred))
-    return float(rmse / (y_true.max() - y_true.min()))
+    return float(rmse / TRAIN_TARGET_RANGE)
 
 def spearman_r(a, b):
     r = spearmanr(a, b).correlation

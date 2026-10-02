@@ -1,4 +1,5 @@
 # %%
+# xgboost 3.1.3, 4 threads
 import numpy as np
 import pandas as pd
 
@@ -27,17 +28,17 @@ def rmse(y_true, y_pred):
 
 
 def nmae(y_true, y_pred):
-    denom = np.mean(np.abs(y_true))
+    denom = TRAIN_TARGET_RANGE
     return float(mean_absolute_error(y_true, y_pred) / denom) if denom != 0 else np.nan
 
 
 def nmedae(y_true, y_pred):
-    denom = np.mean(np.abs(y_true))
+    denom = TRAIN_TARGET_RANGE
     return float(median_absolute_error(y_true, y_pred) / denom) if denom != 0 else np.nan
 
 
 def nrmse(y_true, y_pred):
-    denom = np.mean(np.abs(y_true))
+    denom = TRAIN_TARGET_RANGE
     return float(rmse(y_true, y_pred) / denom) if denom != 0 else np.nan
 
 
@@ -66,6 +67,7 @@ mordred_columns = [c for c in X.columns if "Bit" not in c]
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.3, random_state=5
 )
+TRAIN_TARGET_RANGE = float(y_train.max() - y_train.min())
 
 preprocess = ColumnTransformer(
     transformers=[

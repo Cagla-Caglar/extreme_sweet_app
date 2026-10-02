@@ -327,3 +327,53 @@ fig.suptitle(
 plt.savefig("ad_regression.png", dpi=200, bbox_inches="tight")
 plt.close()
 print("Saved ad_regression.png")
+
+
+# %%
+# Applicability domain threshold and coverage for k = 1-20 (Table S4)
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+
+K_VALUES = range(1, 21)
+
+
+def tanimoto(A, B):
+    ab = A @ B.T
+    d = A.sum(1, keepdims=True) + B.sum(1, keepdims=True).T - ab
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(d == 0, 0.0, ab / d)
+
+
+def threshold_and_coverage(fp_train, fp_test, k):
+    s_train = tanimoto(fp_train, fp_train)
+    np.fill_diagonal(s_train, -1.0)
+    thr = float(np.percentile(np.sort(s_train, axis=1)[:, -k:].mean(axis=1), 10))
+    msim_test = np.sort(tanimoto(fp_test, fp_train), axis=1)[:, -k:].mean(axis=1)
+    return thr, 100.0 * float((msim_test >= thr).mean())
+
+
+train = pd.read_csv("sweet_nonsweet_train_set.csv")
+test = pd.read_csv("sweet_nonsweet_test_set.csv")
+ecfp = [c for c in train.columns if c.startswith("ECFP4_Bit_")]
+cls_train, cls_test = train[ecfp].values.astype(np.float64), test[ecfp].values.astype(np.float64)
+
+df = pd.read_csv("sweeteners_with_molecular_descriptors_and_fingerprints.csv")
+ecfp = [c for c in df.columns if c.startswith("ECFP4_Bit_")]
+fp = df[ecfp].values.astype(np.float64)
+idx_all = np.arange(len(df))
+splits = {rs: train_test_split(idx_all, test_size=0.3, random_state=rs) for rs in (42, 5)}
+
+rows = []
+for k in K_VALUES:
+    c_thr, c_cov = threshold_and_coverage(cls_train, cls_test, k)
+    v_thr, v_cov = threshold_and_coverage(fp[splits[42][0]], fp[splits[42][1]], k)
+    x_thr, x_cov = threshold_and_coverage(fp[splits[5][0]], fp[splits[5][1]], k)
+    rows.append({"k": k,
+                 "Classification threshold": c_thr, "Classification coverage (%)": c_cov,
+                 "Voting Ensemble regression threshold": v_thr, "Voting Ensemble regression coverage (%)": v_cov,
+                 "XGBoost regression threshold": x_thr, "XGBoost regression coverage (%)": x_cov})
+k_scan = pd.DataFrame(rows)
+k_scan.to_csv("ad_k_scan.csv", index=False)
+print(k_scan.round(4).to_string(index=False))
+print("Saved ad_k_scan.csv")
