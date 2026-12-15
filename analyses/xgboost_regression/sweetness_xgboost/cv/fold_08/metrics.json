@@ -1,0 +1,11 @@
+{
+  "explained_variance": 0.876007618114028,
+  "mean_absolute_error": 0.29642480174700425,
+  "median_absolute_error": 0.23592355251312247,
+  "r2": 0.8693325149216057,
+  "root_mean_squared_error": 0.38145183698537705,
+  "spearman_correlation": 0.8727272727272727,
+  "normalized_mean_absolute_error": 0.04781045189467811,
+  "normalized_median_absolute_error": 0.0380521858892133,
+  "normalized_root_mean_squared_error": 0.06152448983635114
+}

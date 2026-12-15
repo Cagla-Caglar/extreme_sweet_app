@@ -1,0 +1,19 @@
+{
+  "accuracy": 0.8043478260869565,
+  "auc": 0.8903225806451612,
+  "average_precision": 0.9513456225692293,
+  "balanced_accuracy": 0.8204301075268817,
+  "cohen_kappa": 0.5900990099009901,
+  "f1_macro": 0.7924812030075188,
+  "f1_micro": 0.8043478260869565,
+  "f1_weighted": 0.8097417456685191,
+  "log_loss": 0.37595535137179686,
+  "matthews_corrcoef": 0.6060216169126527,
+  "precision_macro": 0.7865384615384616,
+  "precision_micro": 0.8043478260869565,
+  "precision_weighted": 0.8340301003344481,
+  "recall_macro": 0.8204301075268817,
+  "recall_micro": 0.8043478260869565,
+  "recall_weighted": 0.8043478260869565,
+  "threshold": 0.61
+}

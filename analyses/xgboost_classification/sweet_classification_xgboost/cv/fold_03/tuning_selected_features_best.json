@@ -1,0 +1,18 @@
+{
+  "params": {
+    "learning_rate": 0.10207964676161609,
+    "max_depth": 3,
+    "min_child_weight": 1.2039572904903206,
+    "subsample": 0.8697087621369041,
+    "colsample_bytree": 0.4189504936381012,
+    "colsample_bylevel": 0.19181781028185937,
+    "reg_lambda": 0.006850807634982488,
+    "reg_alpha": 0.0015091420987964769,
+    "gamma": 0.0011762467003423734
+  },
+  "n_estimators": 48,
+  "internal_tuning_log_loss": 0.3677515528467484,
+  "completed_trials": 150,
+  "failed_trials": 0,
+  "best_trial_number": 129
+}
