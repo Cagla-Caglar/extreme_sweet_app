@@ -11,9 +11,10 @@ without any institutional funding, affiliation, or infrastructure support, repre
 fully self-initiated and independently executed scientific endeavor.
 
 This study involves an extensive dataset of 316 molecules subjected to DFT geometry optimization, of which 
-276 yielded converged frequency calculations providing infrared (IR) spectra, Raman spectra, and Raman activity 
+288 yielded converged frequency calculations providing infrared (IR) spectra, Raman spectra, and Raman activity 
 analyses. These computational results are provided in an interactive and downloadable format, allowing researchers 
-to explore molecular properties dynamically.
+to explore molecular properties dynamically. The structures were compared with PubChem records, articles and 
+patents reporting the sweetness values, and the source used for each compound is given with its structure.
 
 In addition to the DFT dataset, two compound sets were retrieved from the supplementary
 materials of the SweetenersDB database, as published in the study by Ning Tang (Tang,

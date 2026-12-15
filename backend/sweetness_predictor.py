@@ -27,6 +27,9 @@ MODELS_DIR = APP_DIR / "models"
 
 REG_DIR = MODELS_DIR / "Voting_Ensemble_and_XGBoost_Regression_Models"
 CLF_DIR = MODELS_DIR / "Voting_Ensemble_Classification_Models"
+CLF_XGB_DIR = MODELS_DIR / "XGBoost_Classification_Model"
+
+CLASSIFIER_CHOICES = ("Voting Ensemble Classifier", "XGBoost Classifier")
 
 
 def validate_smiles(smiles: str) -> bool:
@@ -58,7 +61,7 @@ def handle_large_values(x):
         return np.nan
 
 
-# ── applicability domain ──────────────────────────────────────────────────────
+# Applicability domain
 
 AD_K = 5  # number of nearest neighbours for AD assessment
 
@@ -100,6 +103,9 @@ def assess_applicability_domain(query_fp, train_fp_matrix, threshold, k=AD_K):
 # cached AD artifacts
 _CLF_AD_FP = None
 _CLF_AD_THR = None
+
+_CLF_XGB_AD_FP = None
+_CLF_XGB_AD_THR = None
 
 _REG_ENS_AD_FP = None
 _REG_ENS_AD_THR = None
@@ -340,6 +346,12 @@ def _resolve_data_path(filename: str) -> Path:
     )
 
 
+_CLF_XGB_BUNDLE = None
+_CLF_XGB_MEDIANS = None
+
+# records how many descriptor values had to be replaced by a training median
+_IMPUTATION_REPORT = {}
+
 _CLF_TRAIN_DF = None
 _CLF_FEATURE_COLS = None
 _CLF_MEDIANS = None
@@ -348,9 +360,9 @@ _REG_ENSEMBLE_DF = None
 _REG_ENSEMBLE_COLS = None
 _REG_ENSEMBLE_MEDIANS = None
 
-_XGB_307_DF = None
-_XGB_307_COLS = None
-_XGB_307_MEDIANS = None
+_XGB_372_DF = None
+_XGB_372_COLS = None
+_XGB_372_MEDIANS = None
 
 
 def _load_clf_training_artifacts():
@@ -366,6 +378,38 @@ def _load_clf_training_artifacts():
     ecfp_cols = [c for c in df.columns if c.startswith("ECFP4_Bit_")]
     _CLF_AD_FP = df[ecfp_cols].values.astype(np.uint8)
     _CLF_AD_THR = _compute_ad_threshold(_CLF_AD_FP)
+
+
+def _record_imputation(model_name: str, missing_cols, descriptor_cols) -> None:
+    """Store how many descriptors of this prediction were replaced by a training median."""
+    descriptors = [c for c in missing_cols if "Bit" not in c]
+    _IMPUTATION_REPORT[model_name] = {
+        "n_imputed": len(missing_cols),
+        "n_descriptors_imputed": len(descriptors),
+        "n_descriptors_total": len([c for c in descriptor_cols if "Bit" not in c]),
+        "examples": descriptors[:5],
+    }
+
+
+def _load_clf_xgb_training_artifacts():
+    global _CLF_XGB_BUNDLE, _CLF_XGB_MEDIANS, _CLF_XGB_AD_FP, _CLF_XGB_AD_THR
+    if _CLF_XGB_BUNDLE is not None:
+        return
+    bundle = _load_joblib(CLF_XGB_DIR / "final_model_bundle.pkl")
+    identity = _load_json(CLF_XGB_DIR / "run_identity.json")
+    train_names = set(identity["training_compounds"])
+
+    path = _resolve_data_path("sweeteners_xgboost_classification_data.csv")
+    df = pd.read_csv(path)
+    train_df = df[df["Name"].isin(train_names)]
+    if len(train_df) != len(train_names):
+        raise ValueError("Training compounds of the XGBoost classifier were not found in the dataset")
+
+    _CLF_XGB_BUNDLE = bundle
+    _CLF_XGB_MEDIANS = train_df[bundle["features"]].median(numeric_only=True)
+    ecfp_cols = [c for c in df.columns if c.startswith("ECFP4_Bit_")]
+    _CLF_XGB_AD_FP = train_df[ecfp_cols].values.astype(np.uint8)
+    _CLF_XGB_AD_THR = _compute_ad_threshold(_CLF_XGB_AD_FP)
 
 
 def _load_reg_ensemble_training_artifacts():
@@ -386,20 +430,20 @@ def _load_reg_ensemble_training_artifacts():
     _REG_ENS_AD_THR = _compute_ad_threshold(_REG_ENS_AD_FP)
 
 
-def _load_xgb307_training_artifacts():
-    global _XGB_307_DF, _XGB_307_COLS, _XGB_307_MEDIANS
+def _load_xgb372_training_artifacts():
+    global _XGB_372_DF, _XGB_372_COLS, _XGB_372_MEDIANS
     global _REG_XGB_AD_FP, _REG_XGB_AD_THR
-    if _XGB_307_DF is not None:
+    if _XGB_372_DF is not None:
         return
-    path = _resolve_data_path("filtered_sweeteners_data_307_features.csv")
+    path = _resolve_data_path("filtered_sweeteners_data_372_features.csv")
     df = pd.read_csv(path)
-    _XGB_307_DF = df
-    _XGB_307_COLS = df.columns[1:-1].tolist()
+    _XGB_372_DF = df
+    _XGB_372_COLS = df.columns[1:-1].tolist()
     X_all = df.iloc[:, 1:-1]
     X_tr, _ = train_test_split(X_all, train_size=0.7, random_state=5)
-    _XGB_307_MEDIANS = X_tr.median(numeric_only=True)
-    # AD uses full ECFP4 from the regression dataset (same 316 compounds, different split)
-    reg_path = _resolve_data_path("sweeteners_with_molecular_descriptors_and_fingerprints.csv")
+    _XGB_372_MEDIANS = X_tr.median(numeric_only=True)
+    # AD uses full ECFP4 from the regression dataset (same 316 compounds, same split)
+    reg_path = _resolve_data_path("sweeteners_xgboost_regression_data.csv")
     reg_df = pd.read_csv(reg_path)
     ecfp_cols = [c for c in reg_df.columns if c.startswith("ECFP4_Bit_")]
     idx_all = np.arange(len(reg_df))
@@ -416,10 +460,32 @@ def prepare_classification_features(smiles: str) -> pd.DataFrame:
 
     raw_df = get_raw_features_classification(smiles)
     x = _build_one_row(_CLF_FEATURE_COLS, raw_df)
-    for c in _CLF_FEATURE_COLS:
-        if pd.isna(x.loc[0, c]):
-            x.loc[0, c] = _CLF_MEDIANS.get(c, np.nan)
+    missing = [c for c in _CLF_FEATURE_COLS if pd.isna(x.loc[0, c])]
+    _record_imputation("Voting Ensemble Classifier", missing, _CLF_FEATURE_COLS)
+    for c in missing:
+        x.loc[0, c] = _CLF_MEDIANS.get(c, np.nan)
     return x[_CLF_FEATURE_COLS]
+
+
+def prepare_classification_features_xgboost(smiles: str) -> np.ndarray:
+    if not validate_smiles(smiles):
+        raise ValueError("Invalid SMILES string")
+
+    _load_clf_xgb_training_artifacts()
+    features = _CLF_XGB_BUNDLE["features"]
+    descriptor_cols = _CLF_XGB_BUNDLE["descriptor_columns"]
+
+    raw_df = get_raw_features_classification(smiles)
+    x = _build_one_row(features, raw_df)
+    missing = [c for c in features if pd.isna(x.loc[0, c])]
+    _record_imputation("XGBoost Classifier", missing, descriptor_cols)
+    for c in missing:
+        x.loc[0, c] = _CLF_XGB_MEDIANS.get(c, np.nan)
+
+    x = x[features]
+    if descriptor_cols:
+        x[descriptor_cols] = _CLF_XGB_BUNDLE["scaler"].transform(x[descriptor_cols])
+    return x.to_numpy(dtype=np.float32)
 
 
 def prepare_regression_features_ensemble(smiles: str) -> pd.DataFrame:
@@ -440,14 +506,14 @@ def prepare_regression_features_xgboost(smiles: str) -> pd.DataFrame:
     if not validate_smiles(smiles):
         raise ValueError("Invalid SMILES string")
 
-    _load_xgb307_training_artifacts()
+    _load_xgb372_training_artifacts()
 
     raw_df = get_raw_features_regression(smiles)
-    x = _build_one_row(_XGB_307_COLS, raw_df)
-    for c in _XGB_307_COLS:
+    x = _build_one_row(_XGB_372_COLS, raw_df)
+    for c in _XGB_372_COLS:
         if pd.isna(x.loc[0, c]):
-            x.loc[0, c] = _XGB_307_MEDIANS.get(c, np.nan)
-    return x[_XGB_307_COLS]
+            x.loc[0, c] = _XGB_372_MEDIANS.get(c, np.nan)
+    return x[_XGB_372_COLS]
 
 
 def classify_sweet_probability(clf_features_df: pd.DataFrame) -> float:
@@ -483,6 +549,12 @@ def classify_sweet_probability(clf_features_df: pd.DataFrame) -> float:
     return float(p_ens[0][1])
 
 
+def classify_sweet_probability_xgboost(clf_features: np.ndarray) -> float:
+    _load_clf_xgb_training_artifacts()
+    proba = _CLF_XGB_BUNDLE["model"].predict_proba(clf_features)
+    return float(np.asarray(proba, dtype=float)[0][1])
+
+
 def predict_ensemble_sweetness_from_features(reg_features_df: pd.DataFrame) -> float:
     meta = _load_json(REG_DIR / "ensemble_metadata.json")
     models_table = meta.get("models", None)
@@ -515,8 +587,8 @@ def predict_ensemble_sweetness_from_features(reg_features_df: pd.DataFrame) -> f
 
 
 def predict_xgboost_sweetness_from_features(reg_features_df: pd.DataFrame) -> float:
-    reg_model = _load_joblib(REG_DIR / "best_xgboost_regressor_model_with_filtered_features_MinMaxScaler.joblib")
-    scaler = _load_artifact(REG_DIR / "scaler_xgboost_307features.pkl")
+    reg_model = _load_joblib(REG_DIR / "best_xgboost_regressor_model_nested_cv_MinMaxScaler.pkl")
+    scaler = _load_artifact(REG_DIR / "scaler_xgboost_372features.pkl")
     mordred_cols = [c for c in reg_features_df.columns if "Bit" not in c]
     x_scaled = reg_features_df.copy()
     x_scaled[mordred_cols] = scaler.transform(reg_features_df[mordred_cols])
@@ -526,15 +598,15 @@ def predict_xgboost_sweetness_from_features(reg_features_df: pd.DataFrame) -> fl
 
 def get_lime_explanation_xgboost(smiles: str, num_features: int = 50):
     reg_features_df = prepare_regression_features_xgboost(smiles)
-    reg_model = _load_joblib(REG_DIR / "best_xgboost_regressor_model_with_filtered_features_MinMaxScaler.joblib")
+    reg_model = _load_joblib(REG_DIR / "best_xgboost_regressor_model_nested_cv_MinMaxScaler.pkl")
 
-    path = _resolve_data_path("filtered_sweeteners_data_307_features.csv")
+    path = _resolve_data_path("filtered_sweeteners_data_372_features.csv")
     reg_df = pd.read_csv(path)
     X = reg_df.iloc[:, 1:-1]
     y = reg_df.iloc[:, -1]
     X_tr, _, y_tr, _ = train_test_split(X, y, train_size=0.7, random_state=5)
 
-    scaler = _load_artifact(REG_DIR / "scaler_xgboost_307features.pkl")
+    scaler = _load_artifact(REG_DIR / "scaler_xgboost_372features.pkl")
 
     bit_cols = [c for c in X_tr.columns if "Bit" in c]
     cat_idx = [X_tr.columns.get_loc(c) for c in bit_cols]
@@ -565,9 +637,11 @@ def get_lime_explanation_xgboost(smiles: str, num_features: int = 50):
     return exp
 
 
-def get_sweetness_prediction(smiles: str) -> tuple:
+def get_sweetness_prediction(smiles: str, classifier: str = "Voting Ensemble Classifier") -> tuple:
     if not validate_smiles(smiles):
         raise ValueError("Invalid SMILES string")
+    if classifier not in CLASSIFIER_CHOICES:
+        raise ValueError(f"Unknown classifier: {classifier}")
 
     raw_df = get_raw_features_regression(smiles)
     results_dir = APP_DIR / "results"
@@ -577,18 +651,35 @@ def get_sweetness_prediction(smiles: str) -> tuple:
     # ECFP4 fingerprint for AD assessment (shared across all models)
     query_ecfp = np.array(calculate_morgan_fingerprint(smiles, radius=2, nBits=2048), dtype=np.uint8)
 
-    # Stage 1: classification
-    clf_features_df = prepare_classification_features(smiles)
-    clf_meta = _load_json(CLF_DIR / "classification_metadata.json")
-    threshold = float(clf_meta.get("threshold", 0.6))
+    _IMPUTATION_REPORT.clear()
 
-    _load_clf_training_artifacts()
-    clf_in_ad, clf_sim, clf_thr = assess_applicability_domain(query_ecfp, _CLF_AD_FP, _CLF_AD_THR)
+    # Stage 1: classification with the selected model
+    if classifier == "XGBoost Classifier":
+        _load_clf_xgb_training_artifacts()
+        clf_features = prepare_classification_features_xgboost(smiles)
+        clf_features_df = pd.DataFrame(clf_features, columns=_CLF_XGB_BUNDLE["features"])
+        threshold = float(_CLF_XGB_BUNDLE["threshold"])
+        clf_in_ad, clf_sim, clf_thr = assess_applicability_domain(
+            query_ecfp, _CLF_XGB_AD_FP, _CLF_XGB_AD_THR
+        )
+        p_sweet = classify_sweet_probability_xgboost(clf_features)
+    else:
+        clf_features_df = prepare_classification_features(smiles)
+        clf_meta = _load_json(CLF_DIR / "classification_metadata.json")
+        threshold = float(clf_meta.get("threshold", 0.6))
+        _load_clf_training_artifacts()
+        clf_in_ad, clf_sim, clf_thr = assess_applicability_domain(
+            query_ecfp, _CLF_AD_FP, _CLF_AD_THR
+        )
+        p_sweet = classify_sweet_probability(clf_features_df)
 
-    p_sweet = classify_sweet_probability(clf_features_df)
     is_sweet = bool(p_sweet >= threshold)
+    imputation = _IMPUTATION_REPORT.get(classifier, {})
 
     out = {
+        "classifier": classifier,
+        "classification_threshold": float(threshold),
+        "imputation": imputation,
         "sweet_probability": None,
         "is_sweet": None,
         "ensemble_sweetness": None,
@@ -608,12 +699,21 @@ def get_sweetness_prediction(smiles: str) -> tuple:
 
     if not clf_in_ad:
         out["ad_warnings"].append(
-            f"This compound falls outside the applicability domain of the classification model "
+            f"This compound falls outside the applicability domain of the {classifier} "
             f"(Tanimoto k-NN similarity = {clf_sim:.3f}, threshold = {clf_thr:.3f}). "
             f"Predictions are not reported to ensure reliability."
         )
         return out, clf_features_df
 
+    n_imp = int(imputation.get("n_descriptors_imputed", 0))
+    n_tot = int(imputation.get("n_descriptors_total", 0))
+    if n_tot and n_imp == n_tot:
+        out["ad_warnings"].append(
+            "None of the molecular descriptors could be calculated for this structure, "
+            "so no prediction is reported. This usually happens with unusual valences, "
+            "disconnected fragments or elements that the descriptor library does not cover."
+        )
+        return out, clf_features_df
     out["sweet_probability"] = float(p_sweet)
     out["is_sweet"] = bool(is_sweet)
 
@@ -631,7 +731,7 @@ def get_sweetness_prediction(smiles: str) -> tuple:
         }
 
         # AD check for XGBoost regression
-        _load_xgb307_training_artifacts()
+        _load_xgb372_training_artifacts()
         xgb_in_ad, xgb_sim, xgb_thr = assess_applicability_domain(query_ecfp, _REG_XGB_AD_FP, _REG_XGB_AD_THR)
         out["ad_regression_xgboost"] = {
             "within_ad": bool(xgb_in_ad),

@@ -378,7 +378,7 @@ def generate_lime_explanation(smiles):
         html_filename = f"lime_explanation_{timestamp}.html"
         exp.save_to_file(html_filename)
 
-        with open(html_filename, 'r') as file:
+        with open(html_filename, 'r', encoding='utf-8', errors='replace') as file:
             html_content = file.read()
 
         return html_content, html_filename
@@ -400,7 +400,15 @@ def render_sweetness_predictor():
 
         smiles_input = st.text_input("SMILES String", "", key="smiles_input_field")
 
-        
+        classifier_choice = st.selectbox(
+            "Classification Model",
+            sp.CLASSIFIER_CHOICES,
+            index=0,
+            key="classifier_choice_field",
+            help="Select the model used in the sweet versus non-sweet classification stage"
+        )
+
+
 
         predict_button = st.form_submit_button(
 
@@ -512,7 +520,7 @@ def render_sweetness_predictor():
 
             with st.spinner("Molecular feature calculation and prediction processes are in progress. This may take a short while; please wait."):
 
-                prediction_result, clf_features = sp.get_sweetness_prediction(smiles_input)
+                prediction_result, clf_features = sp.get_sweetness_prediction(smiles_input, classifier_choice)
 
                 ad_warnings = prediction_result.get("ad_warnings", [])
                 p_sweet = prediction_result["sweet_probability"]
@@ -526,7 +534,13 @@ def render_sweetness_predictor():
                 sweet_percentage = p_sweet * 100
 
                 st.markdown("<h3 style='color: #B03A5B;'>Classification Result</h3>", unsafe_allow_html=True)
-                st.markdown("<div class='result-box'><p><b>Model:</b> Voting Ensemble Classifier</p></div>", unsafe_allow_html=True)
+                classifier_used = prediction_result.get("classifier", classifier_choice)
+                decision_threshold = prediction_result.get("classification_threshold", None)
+                threshold_text = f" (decision threshold: {decision_threshold:.2f})" if decision_threshold is not None else ""
+                st.markdown(
+                    f"<div class='result-box'><p><b>Model:</b> {classifier_used}{threshold_text}</p></div>",
+                    unsafe_allow_html=True
+                )
 
                 col1, col2 = st.columns(2)
                 with col1:
@@ -577,7 +591,7 @@ def render_sweetness_predictor():
                             timestamp = int(time.time())
                             html_filename = f"lime_explanation_{timestamp}.html"
                             lime_exp.save_to_file(html_filename)
-                            with open(html_filename, 'r') as file:
+                            with open(html_filename, 'r', encoding='utf-8', errors='replace') as file:
                                 html_content = file.read()
                             st.components.v1.html(html_content, height=600)
                             st.markdown(
@@ -609,11 +623,23 @@ def render_sweetness_predictor():
 
         
 
+        except FileNotFoundError as e:
+
+            st.error("A file required by the prediction system is missing.")
+
+            st.info(f"Missing file: {e.filename or str(e)}. The model and data folders of the application have to be complete.")
+
+        except MemoryError:
+
+            st.error("The calculation ran out of memory.")
+
+            st.info("Very large structures can exceed the available memory. Please try a smaller molecule or close other applications.")
+
         except Exception as e:
 
-            st.error(f"Error processing SMILES string: {str(e)}")
+            st.error(f"The prediction could not be completed: {str(e)}")
 
-            st.info("Please ensure you've entered a valid SMILES string and that all required files are in the application directory.")
+            st.info("Please check the SMILES string. Structures with unusual valences, disconnected fragments or uncommon elements may not be processed by the descriptor library.")
 
 def main():
 
@@ -668,6 +694,8 @@ def main():
                 "Feature Importance Analysis (Classification)": "templates/Interactive_Feature_Importance_for_Classification.html",
 
                 "Feature Importance Analysis (Regression)": "templates/Interactive_Feature_Importance_for_Regression.html",
+
+                "SHAP Dependence Analysis (Classification)": "templates/interactive_shap_dependence_plots_for_classification.html",
 
                 "SHAP Dependence Analysis (Regression)": "templates/interactive_shap_dependence_plots_for_regression.html",
 

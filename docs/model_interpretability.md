@@ -12,7 +12,7 @@ The x-axis shows molecular descriptors, the y-axis shows normalized importance v
 
 SHAP (SHapley Additive exPlanations) quantifies the contribution of each feature to individual predictions based on Shapley values from cooperative game theory.
 
-The x-axis corresponds to scaled feature values, and the y-axis indicates SHAP values representing the feature's contribution to the model output. The color gradient reflects feature value intensity, aiding in detecting interactions. Positive SHAP values indicate that the feature increases predicted sweetness intensity, while negative values indicate a decrease. These plots allow researchers to observe nonlinear behaviors and interaction effects.
+The x-axis corresponds to unscaled feature values, and the y-axis indicates SHAP values representing the feature's contribution to the model output. The color gradient reflects feature value intensity, aiding in detecting interactions. For the regression model, positive SHAP values indicate that the feature increases predicted sweetness intensity, while negative values indicate a decrease. For the classification model, SHAP values are on the log-odds scale, and positive values increase the predicted probability of the sweet class. These plots allow researchers to observe nonlinear behaviors and interaction effects.
 
 ## 3. LIME Explanation (Local Interpretability)
 

@@ -1,0 +1,28 @@
+Compound,Technique,Region,Method,n,Scaling factor,R2,Experimental position (cm-1),Calculated position (cm-1),Included,Reason
+D-Tagatose,IR,Fingerprint,Peak matching (±30 cm-1),22,1.0003628504659279,0.9984775974864123,,,yes,Discrete peaks resolvable
+D-Tagatose,IR,Fingerprint,Band centroid,41,0.8387741474685497,,809.0371971678902,964.5471306067233,no,Intensity response not comparable over a wide region
+D-Tagatose,IR,Fingerprint,Band maximum,41,0.9563034125528914,,1017.283,1063.7659414853713,no,Intensity response not comparable over a wide region
+D-Tagatose,IR,C-H stretch,Band centroid,7,1.017039821943281,,3094.9648119709914,3043.1107466936464,no,Band maximum at region boundary
+D-Tagatose,IR,C-H stretch,Band maximum,7,1.042344998452315,,3199.861,3069.8674668667168,no,Band maximum at region boundary
+D-Tagatose,IR,O-H and N-H stretch,Band centroid,5,0.8818364345093164,,3335.6693770431507,3782.6395536710047,yes,Resolved band
+D-Tagatose,IR,O-H and N-H stretch,Band maximum,5,0.8701567678400384,,3271.215,3759.3398349587396,yes,Resolved band
+Advantame,IR,Fingerprint,Peak matching (±30 cm-1),36,0.9997108818079917,0.9991200573482129,,,yes,Discrete peaks resolvable
+Advantame,IR,Fingerprint,Band centroid,115,0.8384420917599654,,1080.4293942032048,1288.6154032835902,no,Intensity response not comparable over a wide region
+Advantame,IR,Fingerprint,Band maximum,115,0.34512379088247597,,619.048,1793.6984246061515,no,Intensity response not comparable over a wide region
+Advantame,IR,C-H stretch,Band centroid,25,0.9714815196222356,,2956.013396181994,3042.789117935513,yes,Resolved band
+Advantame,IR,C-H stretch,Band maximum,25,0.9646712997149783,,2945.299,3053.1632908227057,yes,Resolved band
+Advantame,IR,O-H and N-H stretch,Band centroid,5,0.9168127290248685,,3359.3417758712267,3664.152633923677,yes,Resolved band
+Advantame,IR,O-H and N-H stretch,Band maximum,5,0.9377600161869486,,3317.499,3537.684421105276,yes,Resolved band
+D-Tagatose,Raman,Fingerprint,Peak matching (±30 cm-1),14,0.9981133935820188,0.997970273845653,,,yes,Discrete peaks resolvable
+D-Tagatose,Raman,Fingerprint,Band centroid,41,1.388504999067415,,1284.7319145051642,925.262721681269,no,Intensity response not comparable over a wide region
+D-Tagatose,Raman,Fingerprint,Band maximum,41,1.685704234494223,,1072.628906,636.3090772693173,no,Intensity response not comparable over a wide region
+D-Tagatose,Raman,C-H stretch,Band centroid,7,0.957532371814241,,2937.1770921727807,3067.4441706944044,yes,Resolved band
+D-Tagatose,Raman,C-H stretch,Band maximum,7,0.9485567516590909,,2911.848633,3069.767441860465,yes,Resolved band
+Advantame,Raman,Fingerprint,Peak matching (±30 cm-1),21,0.9960292106197419,0.9988253847776402,,,yes,Discrete peaks resolvable
+Advantame,Raman,Fingerprint,Band centroid,115,1.111545274264465,,1275.4831260552953,1147.4864367529356,no,Intensity response not comparable over a wide region
+Advantame,Raman,Fingerprint,Band maximum,115,0.9853066067014115,,761.142578,772.4931232808201,no,Intensity response not comparable over a wide region
+Advantame,Raman,C-H stretch,Peak matching (±30 cm-1),6,1.001132223656859,0.993229161868262,,,no,Superseded by band measures
+Advantame,Raman,C-H stretch,Band centroid,25,0.9623136247856511,,2962.0944566131684,3078.09676629379,yes,Resolved band
+Advantame,Raman,C-H stretch,Band maximum,25,0.9659792899191407,,2948.519531,3052.3630907726933,yes,Resolved band
+Advantame,Raman,O-H and N-H stretch,Band centroid,1,1.0003819978629178,,3202.899933733553,3201.6769,no,Band maximum at region boundary
+Advantame,Raman,O-H and N-H stretch,Band maximum,1,1.0005454396807048,,3203.34668,3201.600400100025,no,Band maximum at region boundary

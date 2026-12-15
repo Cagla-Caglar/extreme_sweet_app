@@ -306,7 +306,7 @@ with open(os.path.join(output_dir, "regression_model_metrics.txt"), "w") as f:
     f.write(f"Test NRMSE: {ensemble_test_nrmse:.6f}\n")
     f.write(f"Test Spearman: {ensemble_test_spearman:.6f}\n")
 
-df_xgb = pd.read_csv("filtered_sweeteners_data_307_features.csv")
+df_xgb = pd.read_csv("filtered_sweeteners_data_372_features.csv")
 X_xgb = df_xgb.iloc[:, 1:-1]
 y_xgb = df_xgb["Sweetness"]
 
@@ -320,8 +320,35 @@ fingerprint_cols = [col for col in X_xgb.columns if "Bit" in col]
 scaler_xgb_regression = MinMaxScaler()
 scaler_xgb_regression.fit(X_train_xgb[mordred_cols])
 
-with open(os.path.join(output_dir, "scaler_xgboost_307features.pkl"), "wb") as f:
+with open(os.path.join(output_dir, "scaler_xgboost_372features.pkl"), "wb") as f:
     pickle.dump(scaler_xgb_regression, f)
+
+X_train_xgb_scaled = X_train_xgb.astype(float)
+X_train_xgb_scaled.loc[:, mordred_cols] = scaler_xgb_regression.transform(X_train_xgb[mordred_cols])
+
+xgb_regression_params = {
+    "objective": "reg:squarederror",
+    "eval_metric": "rmse",
+    "tree_method": "exact",
+    "n_estimators": 423,
+    "learning_rate": 0.018174660334428945,
+    "max_depth": 12,
+    "min_child_weight": 1.217817489969959,
+    "subsample": 0.7605726355402169,
+    "colsample_bytree": 0.32104562756192834,
+    "colsample_bylevel": 0.7821291873315906,
+    "reg_lambda": 0.0022134950968738373,
+    "reg_alpha": 0.003910658216924389,
+    "gamma": 0.0002023891715530352,
+    "random_state": 5,
+    "n_jobs": 4,
+}
+
+xgb_regression_model = xgb.XGBRegressor(**xgb_regression_params)
+xgb_regression_model.fit(X_train_xgb_scaled.to_numpy(dtype=np.float32), y_train_xgb.to_numpy())
+
+with open(os.path.join(output_dir, "best_xgboost_regressor_model_nested_cv_MinMaxScaler.pkl"), "wb") as f:
+    pickle.dump(xgb_regression_model, f)
 
 xgb_reg_metadata = {
     "scaler_type": "MinMaxScaler",
@@ -330,7 +357,8 @@ xgb_reg_metadata = {
     "fingerprint_columns": fingerprint_cols,
     "n_features": len(X_xgb.columns),
     "train_shape": X_train_xgb.shape,
-    "data_file": "filtered_sweeteners_data_307_features.csv",
+    "data_file": "filtered_sweeteners_data_372_features.csv",
+    "model_parameters": xgb_regression_params,
     "random_state": 5
 }
 
@@ -343,7 +371,7 @@ print(f"Ensemble CV NRMSE: {ensemble_cv_nrmse:.6f}")
 print(f"Ensemble Test R2: {ensemble_test_r2:.6f}")
 print(f"Ensemble Test NRMSE: {ensemble_test_nrmse:.6f}")
 print("Voting ensemble regressor saved")
-print("XGBoost regression scaler saved")
+print("XGBoost regression scaler and model saved")
 # %%
 # %%
 import pandas as pd

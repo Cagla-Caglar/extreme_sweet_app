@@ -1,8 +1,10 @@
 # DFT Database
 
 This section provides access to quantum chemical calculation results for sweetener compounds included in the Extreme Sweet Database.
-A total of 276 molecules were optimized at the DFT level with the B3LYP functional using the 6-311++G(d,p) and 3-21G basis sets.
-For each molecule, optimized 3D geometries, infrared (IR) spectra, Raman spectra, and Raman activity analyses are provided.
+A total of 288 molecules were optimized at the DFT level with the B3LYP functional, 275 of them with the 6-311++G(d,p)
+basis set and 13 with 3-21G. For each molecule, optimized 3D geometries, infrared (IR) spectra, Raman spectra, and
+Raman activity analyses are provided. The stereochemistry of each structure was compared with the sources reporting
+the sweetness value, and the source is shown with the structure where it could be identified.
 
 ## Available Data:
 

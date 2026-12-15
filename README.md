@@ -30,12 +30,9 @@ The associated journal article is currently under peer review. Its reference wil
 |---|---|
 | `analyses/compute_descriptor_and_fingerprints.py` | Molecular descriptor and fingerprint calculation |
 | `analyses/descriptor_source_comparison.py` | Descriptors from conformers and from SMILES |
-| `analyses/model_interpretability.py` | Feature importance, SHAP and LIME analyses |
-| `analyses/feature_correlation_analysis.py` | Correlation among the selected features |
-| `analyses/feature_count_analysis.py` | Model performance versus the number of retained features |
-| `analyses/xgboost_regression_hyperparameter_search.py` | Hyperparameter search, XGBoost regression |
-| `analyses/xgboost_evaluation.py` | Model evaluation |
-| `analyses/y_randomization.py` | Y-randomization test |
+| `analyses/xgboost_regression/` | XGBoost regression: nested cross-validation, hyperparameter search, feature selection, evaluation, Y-randomization test and feature importance |
+| `analyses/xgboost_classification/` | XGBoost classification: nested cross-validation, hyperparameter search, feature selection, decision threshold tuning, evaluation, Y-randomization test, feature importance, SHAP dependence, feature count and feature correlation analyses |
+| `analyses/model_interpretability.py` | Interactive feature importance, SHAP and LIME visualizations |
 | `analyses/tanimato_similarity_analysis/` | Applicability domain assessment |
 | `analyses/polarizability_analysis.py` | Polarizability tensor analysis |
 | `analyses/export_gaussian_spectral_data.py` | Calculated IR and Raman spectra from Gaussian outputs |
@@ -59,7 +56,8 @@ The associated journal article is currently under peer review. Its reference wil
 | `templates/Sweeteners_Raman_Activity_Viewer.html` | Raman activity analysis |
 | `templates/Interactive_Feature_Importance_for_Regression.html` | Feature importance, regression |
 | `templates/Interactive_Feature_Importance_for_Classification.html` | Feature importance, classification |
-| `templates/interactive_shap_dependence_plots_for_regression.html` | SHAP dependence plots |
+| `templates/interactive_shap_dependence_plots_for_regression.html` | SHAP dependence plots, regression |
+| `templates/interactive_shap_dependence_plots_for_classification.html` | SHAP dependence plots, classification |
 | `templates/lime_for_sweetness_intensity_prediction.html` | LIME explanations |
 | `templates/Observed_vs_Predicted_Sweetness_With_Original_Scale.html` | Observed and predicted sweetness |
 | `templates/Sweetener_Database.html` | Compound table |
