@@ -15,12 +15,14 @@ fully self-initiated and independently executed scientific endeavor.
 The work presented here is reported in the following article, accepted for publication in
 *Journal of Cheminformatics* on 20 December 2026 and currently in press:
 
-Çağlar, Ç., & Ünsalan, O. Extreme sweet database platform: linking DFT-derived molecular
+Çağlar, Ç., & Unsalan, O. Extreme Sweet Database platform: linking DFT-derived molecular
 polarizability with explainable machine learning models for sweetness prediction.
 *Journal of Cheminformatics*. https://doi.org/10.1186/s13321-026-01374-4
 
 Anyone using the data provided here is asked to cite this article. Volume, issue and page
 numbers will be added once the article appears.
+
+## Data and Models
 
 This study involves an extensive dataset of 316 molecules subjected to DFT geometry optimization, of which 
 288 yielded converged frequency calculations providing infrared (IR) spectra, Raman spectra, and Raman activity 
