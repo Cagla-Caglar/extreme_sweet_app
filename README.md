@@ -12,7 +12,11 @@ If you use this repository, please cite the archived version:
 
 **DOI:** [10.5281/zenodo.18528956](https://doi.org/10.5281/zenodo.18528956)
 
-The associated journal article is currently under peer review. Its reference will be added here upon publication.
+The associated journal article was accepted for publication in *Journal of Cheminformatics* on 20 December 2026 and is currently in press:
+
+Çağlar, Ç., & Ünsalan, O. Extreme sweet database platform: linking DFT-derived molecular polarizability with explainable machine learning models for sweetness prediction. *Journal of Cheminformatics*. [10.1186/s13321-026-01374-4](https://doi.org/10.1186/s13321-026-01374-4)
+
+Anyone using the data provided here is asked to cite this article. Volume, issue and page numbers will be added once the article appears.
 
 ## Repository Structure
 
